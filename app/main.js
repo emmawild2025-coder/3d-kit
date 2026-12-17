@@ -62,9 +62,16 @@ Object.assign(bundle, { gum, gumCoat, sugar, enzymes: { group: enzymeGroup, upda
 // ---------- audio: decode gum.mp3 and detect line boundaries from the waveform
 const AUDIO_URL = new URL('./gum.mp3', import.meta.url).href;
 const ac = new (window.AudioContext || window.webkitAudioContext)();
-const audioBuf = await (await fetch(AUDIO_URL)).arrayBuffer();
-const audio = await ac.decodeAudioData(audioBuf);
-const AUDIO_DUR = audio.duration;
+let AUDIO_DUR = 45;   // fallback if the voiceover cannot be decoded: even timing from word counts
+let audio = null;
+try {
+  const resp = await fetch(AUDIO_URL);
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  audio = await ac.decodeAudioData(await resp.arrayBuffer());
+  AUDIO_DUR = audio.duration;
+} catch (e) {
+  console.warn('[gum] gum.mp3 failed to load/decode, using estimated timing:', e);
+}
 
 function findLineGaps(nLines, weights) {
   const ch = audio.getChannelData(0), sr = audio.sampleRate, win = Math.round(sr * 0.01);
@@ -113,7 +120,8 @@ const SCRIPT = [
   'But one piece by accident?', 'His body handles it easily.', 'It comes out mostly unchanged.',
   'Seven years? Not even close.',
 ];
-const LINES = findLineGaps(SCRIPT.length, SCRIPT.map(s => s.length + 4));
+const LINES = audio ? findLineGaps(SCRIPT.length, SCRIPT.map(s => s.length + 4))
+  : SCRIPT.map((s, i) => { let t = 0; for (let j = 0; j < i; j++) t += SCRIPT[j].length / 14 + 0.3; const d = s.length / 14 + 0.3; return { t0: t, t1: t + d }; });
 const at = (li, f = 0) => {
   const i = Math.min(LINES.length - 1, Math.max(0, Math.floor(li)));
   const frac = li - Math.floor(li);
@@ -234,7 +242,10 @@ try { await document.fonts.load('600 72px "Fredoka"'); await document.fonts.load
 
 let lastT = -1;
 function frame() {
-  const t = audioEl.currentTime;
+  let t = audioEl.currentTime;
+  if (silent !== null) {
+    t = ((performance.now() - silent) / 1000) % AUDIO_DUR;
+  }
   const c = camAt(t);
   setCamera(camera, c);
   act(t);
@@ -246,6 +257,7 @@ function frame() {
   vg.drawImage(canvas, 0, 0);
   vg.drawImage(capCanvas, 0, 0);
   fillEl.style.width = (clamp01(t / AUDIO_DUR) * 100).toFixed(1) + '%';
+  if (silent === null && audioEl.ended) { playing = false; playBtn.disabled = false; playBtn.textContent = 'Play'; }
   requestAnimationFrame(frame);
 }
 
@@ -257,12 +269,29 @@ const recNote = document.getElementById('recNote');
 const chrome = document.getElementById('chrome');
 const timeline = document.getElementById('timeline');
 audioEl.addEventListener('ended', () => { playing = false; playBtn.disabled = false; playBtn.textContent = 'Play'; });
+audioEl.addEventListener('error', () => { playBtn.textContent = 'Audio failed'; });
 async function startPlayback() {
   if (ac.state === 'suspended') await ac.resume();
-  audioEl.currentTime = 0;
-  await audioEl.play();
+  try {
+    audioEl.currentTime = 0;
+    await audioEl.play();
+  } catch (e) {
+    console.warn('[gum] audio element failed, animating silently:', e);
+    // animate on a manual clock so the film still plays without the audio element
+    startSilent();
+    return;
+  }
   playing = true;
   playBtn.textContent = 'Playing…';
+  playBtn.disabled = true;
+  replayBtn.disabled = false;
+}
+// silent fallback: run the film on a wall clock (no voice, but the scene moves)
+let silent = null;
+function startSilent() {
+  silent = performance.now();
+  playing = true;
+  playBtn.textContent = 'Playing (no audio)…';
   playBtn.disabled = true;
   replayBtn.disabled = false;
 }

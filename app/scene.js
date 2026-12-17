@@ -1,7 +1,7 @@
 // Build the 3D world: studio look (from the kit), the man, and the digestive-tract cutaway stations.
 import * as THREE from 'three';
-import { loadMan, manPose, HAND, HPn, rel, mouthPoint, headCentre } from '../cast.js';
-import { makeVessel, makeFlow, membrane, wet, matte, TISSUE, lumpGeo, relief } from '../anatomy.js';
+import { loadMan, manPose } from '../cast.js';
+import { makeVessel, makeFlow, membrane, lumpGeo } from '../anatomy.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -109,9 +109,12 @@ export async function buildScene(renderer) {
   buildStudio(scene);
   buildBackdrop(scene, renderer);
 
-  // ---- the man (standing, facing +z)
-  const man = await loadMan({ scene, people: [] }, 'A', { shirt: '#b8322a' });
-  manPose(man, 0, { sit: 0, at: [0, 0], yaw: 0, lean: 0.02, headPitch: 0.05 });
+  // ---- the man (standing, facing +z). If manA.glb fails, the film continues without him.
+  let man = null;
+  try {
+    man = await loadMan({ scene, people: [] }, 'A', { shirt: '#b8322a' });
+    manPose(man, 0, { sit: 0, at: [0, 0], yaw: 0, lean: 0.02, headPitch: 0.05 });
+  } catch (e) { console.warn('[gum] manA.glb failed to load:', e); }
 
   // ---- body-interior stations, far from the set (like the kit's film.station(i))
   const station = (i) => V(40 * (i + 1), 30, 0);

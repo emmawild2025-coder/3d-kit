@@ -34,11 +34,12 @@ export function buildAct(bundle, api) {
     const stExit = t >= at(14) - 0.3 && t < at(17);         // ride out: lines 14..16
 
     // ---------- the man: surprised gulp (0-1), belly zoom (2), relaxed shrug + smile (17)
-    man.root.visible = onMan;
-    if (onMan) {
-      const end = t >= at(17);
-      let P;
-      if (!end) {
+    if (man) {
+      man.root.visible = onMan;
+      if (onMan) {
+        const end = t >= at(17);
+        let P;
+        if (!end) {
         const gulp = kOf(0, t, 0.45, 0.8);
         const worry = kOf(1, t, 0, 0.5);
         P = {
@@ -51,7 +52,7 @@ export function buildAct(bundle, api) {
           HPn({ p: rel(P, lerp(-0.25, -0.10, handUp), lerp(-0.13, 0.10, handUp), lerp(0.03, 0.16, handUp)), r: [lerp(0.9, -0.5, handUp), 0, lerp(-0.2, 0.3, handUp)], ...HAND.relaxed }, 0),
           HPn({ p: rel(P, 0.25, -0.13, 0.03), r: [0.9, 0, 0.2], ...HAND.relaxed }, 1),
         ];
-      } else {
+        } else {
         const k = smooth(seg(t, at(17), at(17, 0.5)));
         P = {
           sit: 0, at: [0, 0], lean: -0.02 * k, headPitch: lerp(0.05, -0.06, k),
@@ -61,8 +62,9 @@ export function buildAct(bundle, api) {
           HPn({ p: rel(P, -0.34, -0.02 + 0.02 * Math.sin(t * 3), 0.10), r: [-0.5, 0, 1.15], ...HAND.open, spread: 0.25 }, 0),
           HPn({ p: rel(P, 0.34, -0.02 + 0.02 * Math.cos(t * 3), 0.10), r: [-0.5, 0, -1.15], ...HAND.open, spread: 0.25 }, 1),
         ];
+        }
+        manPose(man, t, P);
       }
-      manPose(man, t, P);
     }
 
     // ---------- throat + stomach (lines 3-4): gum slides down, splashes into the acid, walls churn, sugar melts
