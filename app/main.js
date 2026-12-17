@@ -60,7 +60,7 @@ bundle.bendG.add(pile);
 Object.assign(bundle, { gum, gumCoat, sugar, enzymes: { group: enzymeGroup, update: updateEnzymes }, pile });
 
 // ---------- audio: decode gum.mp3 and detect line boundaries from the waveform
-const AUDIO_URL = new URL('../gum.mp3', import.meta.url).href;
+const AUDIO_URL = new URL('./gum.mp3', import.meta.url).href;
 const ac = new (window.AudioContext || window.webkitAudioContext)();
 const audioBuf = await (await fetch(AUDIO_URL)).arrayBuffer();
 const audio = await ac.decodeAudioData(audioBuf);
