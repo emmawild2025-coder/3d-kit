@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swallowed Gum — Zack D. Films style</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../node_modules/three/build/three.module.js",
+    "three/addons/": "../node_modules/three/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root { --ui: 'Segoe UI', system-ui, sans-serif; --ink: #eef4f7; --accent2: #2fa86f; --panel: rgba(10,26,34,0.78); --line: rgba(255,255,255,0.14); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05141b; color: var(--ink); font-family: var(--ui); overflow: hidden; }
+  #app { position: relative; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  #stageWrap { position: relative; height: 100vh; aspect-ratio: 9 / 16; max-width: 100vw; }
+  #stage { display: block; width: 100%; height: 100%; background: #58abc5; }
+  .chrome { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 14px; }
+  .badge { font-size: 12px; letter-spacing: 3px; font-weight: 600; color: #dfeef5; background: var(--panel); border: 1px solid var(--line); padding: 7px 16px; border-radius: 999px; backdrop-filter: blur(8px); }
+  .spacer { flex: 1; }
+  .timeline { pointer-events: auto; width: min(86%, 420px); height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); cursor: pointer; margin-bottom: 10px; }
+  .timeline .fill { position: absolute; height: 100%; width: 0%; background: #eaf6ff; border-radius: 2px; }
+  .controls { pointer-events: auto; display: flex; gap: 10px; background: var(--panel); border: 1px solid var(--line); padding: 8px 10px; border-radius: 16px; backdrop-filter: blur(8px); }
+  .btn { -webkit-appearance: none; appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: var(--ink); font: 600 13px/1 var(--ui); letter-spacing: 0.4px; padding: 10px 16px; border-radius: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
+  .btn:hover { background: rgba(255,255,255,0.12); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent2); border-color: transparent; color: #fff; }
+  .btn.primary:hover { background: #37c184; }
+  .btn.rec.primary { background: #d0453a; }
+  .btn.rec.primary:hover { background: #e2544a; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .dot.pulse { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .rec-note { font-size: 11px; color: #ffd9d4; background: rgba(208,69,58,0.16); border: 1px solid rgba(208,69,58,0.4); border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stageWrap">
+    <canvas id="stage"></canvas>
+    <div class="chrome" id="chrome">
+      <div class="badge">SWALLOWED GUM · 7-YEAR MYTH</div>
+      <div class="spacer"></div>
+      <div class="timeline" id="timeline"><div class="fill" id="timelineFill"></div></div>
+      <div class="controls" id="controls">
+        <button class="btn primary" id="playBtn">Play</button>
+        <button class="btn" id="replayBtn" disabled>Replay</button>
+        <button class="btn primary rec" id="recBtn">Record &amp; Save Video</button>
+      </div>
+      <div class="rec-note hidden" id="recNote">Recording… keep this tab visible. The file downloads automatically when the video ends.</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
